@@ -1,0 +1,4 @@
+- Homepage: /
+- Detail spot: /spots/:spotId
+- Create spot form: /hosting
+- Unknown page: /404
