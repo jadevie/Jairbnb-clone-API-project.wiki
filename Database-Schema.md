@@ -1,0 +1,1 @@
+![](https://github.com/jadevie/Jairbnb-clone-API-project/blob/dev/backend/airbnb_dbdiagram.png)
