@@ -768,4 +768,56 @@ Body:
 </details>
 </details>
 
-<br>
+---
+
+<details>
+    <summary style="font-size: 18px; font-weight: 500">READ: Get comments by post_id: <code>GET /api/posts/:post_id/comments</code></summary><br>
+
+Response
+
+```javascript
+Status: 200,
+Content-Type: "application/json",
+Body:
+[
+    {
+      "id": 1,
+      "user_id": 1,
+      "post_id": 1,
+      "body": "Yes. I love this season."
+    },
+    {
+      "id": 2,
+      "user_id": 2,
+      "post_id": 1,
+      "body": "Totally true!"
+    },
+]
+```
+</details>
+
+<details>
+    <summary style="font-size: 18px; font-weight: 500">READ: Get comments by user_id: <code>GET /api/posts/:post_id/comments</code></summary><br>
+
+Response
+
+```javascript
+Status: 200,
+Content-Type: "application/json",
+Body:
+[
+    {
+      "id": 1,
+      "user_id": 1,
+      "post_id": 1,
+      "body": "Yes. I love this season."
+    },
+    {
+      "id": 2,
+      "user_id": 1,
+      "post_id": 2,
+      "body": "Isn't it so cool?"
+    },
+]
+```
+</details>
