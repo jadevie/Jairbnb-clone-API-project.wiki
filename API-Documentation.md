@@ -1,1470 +1,771 @@
-## API Documentation
+## User sessions
 
-## USER AUTHENTICATION/AUTHORIZATION
+<details>
+<summary style="font-size: 18px; font-weight: 500">CREATE: Log in a user: <code>POST /api/session</code></summary><br>
 
-### All endpoints that require authentication
+Request:
 
-All endpoints that require a current user to be logged in.
+```javascript
+Content-Type: "application/x-www-form-urlencoded",
+Body:
+{
+    "email": "john.smith@gmail.com"
+    "password": "secret password"
+}
+```
 
-* Request: endpoints that require authentication
-* Error Response: Require authentication
-  * Status Code: 401
-  * Headers:
-    * Content-Type: application/json
-  * Body:
+  ---
 
-    ```json
-    {
-      "message": "Authentication required",
-      "statusCode": 401
+Response:
+
+```javascript
+Status: 200,
+Content-Type: "application/json",
+Body:
+{
+  "id": 1,
+  "display_name": "John",
+  "first_name": "John"
+  "last_name": "Smith"
+  "username": "JohnyS"
+  "email": "john.smith@gmail.com",
+  "profile_picture_url": "john.png"
+}
+```
+
+<details>
+<summary>Errors</summary><br>
+Invalid Credentials
+
+```javascript
+Status: 401,
+Content-Type: "application/json",
+Body:
+{
+  "message": "Invalid credentials",
+  "statusCode": 401
+}
+```
+
+Body validation errors
+
+```javascript
+Status: 400,
+Content-type: "application/json",
+Body:
+{
+  "message": "Validation error",
+  "statusCode": 400,
+  "errors": {
+    "credential": "Email is required",
+    "password": "Password is required"
+  }
+}
+```
+</details>
+
+</details>
+
+
+<details>
+<summary style="font-size: 18px; font-weight: 500">READ: Get the current user: <code>GET /api/session</code></summary><br>
+
+Response:
+
+```javascript
+Status: 200,
+Content-Type: "application/json",
+Body:
+{
+  "id": 1,
+  "username": "JohnS",
+  "email": "john.smith@gmail.com",
+  "profile_picture_url": "john.png"
+}
+```
+
+</details>
+
+<details>
+<summary style="font-size: 18px; font-weight: 500">DELETE: Log out the current user: <code>DELETE /api/session</code></summary><br>
+
+Response:
+
+```javascript
+Status: 200,
+Content-Type: "application/json",
+Body:
+{
+  "message": "Successfully deleted",
+  "statusCode": 200
+}
+```
+
+</details>
+
+<br>
+
+## Users
+
+
+<details>
+<summary style="font-size: 18px; font-weight: 500">CREATE: Sign up a user: <code>POST /api/users</code></summary><br>
+
+Request:
+
+```javascript
+Content-Type: "application/x-www-form-urlencoded",
+Body:
+{
+  "first_name": "John"
+  "last_name": "London"
+  "username": "JohnyS"
+  "email": "john.smith@gmail.com",
+  "birthdate": 01/01/1990
+  "gender": "Male"
+  "profile_picture_url": "john.png"
+}
+```
+
+  ---
+
+Response:
+
+```javascript
+Status: 201,
+Content-Type: "application/json",
+Body:
+{
+  "id": 1,
+  "username": "JohnS",
+  "email": "john.smith@gmail.com",
+  "profile_picture_url": "john.png"
+}
+```
+
+  <details>
+<summary>Errors</summary><br>
+User already exists with the specified email or username
+
+```javascript
+Status: 403,
+Content-Type: "application/json",
+Body:
+{
+  "message": "User already exists",
+  "statusCode": 403,
+  "errors": {
+    "email": "User with that email already exists",
+    "username": "Username is already exists"
+  }
+}
+```
+
+Body validation errors
+
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+  "message": "Validation error",
+  "statusCode": 400,
+  "errors": {
+    "email": "Invalid email",
+    "username": "username is required",
+  }
+}
+```
+</details>
+
+</details>
+
+<br>
+
+## Posts
+
+<details>
+<summary style="font-size: 18px; font-weight: 500">CREATE: Create a post: <code>POST /api/posts</code></summary><br>
+The user must be logged in to post.
+
+Request
+
+```javascript
+Content-Type: "application/x-www-form-urlencoded",
+Body:
+{
+  "body": "Today is a nice day for a walk."
+}
+```
+
+---
+
+Response
+
+```javascript
+Status: 201,
+Content-Type: "application/json",
+Body:
+{
+  "id": 1,
+  "user_id": 1,
+  "body": "Today is a nice day for a walk."
+}
+```
+
+<details>
+<summary>Errors</summary><br>
+
+Body validation error
+
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+  "message": "Validation Error",
+  "statusCode": 400,
+  "errors": {
+    "body": "Body is required",
+  }
+}
+```
+<summary>Errors</summary><br>
+Authentication errors
+
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+    "errors": {
+        "message": "You have to log in to post"
     }
-    ```
+}
+```
+</details>
+</details>
 
-### All endpoints that require proper authorization
+<details>
+    <summary style="font-size: 18px; font-weight: 500">READ: Get a post: <code>GET /api/posts/:post_id</code></summary><br>
 
-All endpoints that require authentication and the current user does not have the
-correct role(s) or permission(s).
+Response
 
-* Request: endpoints that require proper authorization
-* Error Response: Require proper authorization
-  * Status Code: 403
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
+```javascript
+Status: 200,
+Content-Type: "application/json",
+Body:
+{
     {
-      "message": "Forbidden",
-      "statusCode": 403
-    }
-    ```
-
-### Get the Current User
-
-Returns the information about the current user that is logged in.
-
-* Require Authentication: true
-* Request
-  * Method: GET
-  * URL: /api/session
-  * Body: none
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "id": 1,
-      "firstName": "John",
-      "lastName": "Smith",
-      "email": "john.smith@gmail.com",
-      "username": "JohnSmith"
-    }
-    ```
-
-### Log In a User
-
-Logs in a current user with valid credentials and returns the current user's
-information.
-
-* Require Authentication: false
-* Request
-  * Method: POST
-  * URL: /api/session
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "credential": "john.smith@gmail.com",
-      "password": "secret password"
-    }
-    ```
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "id": 1,
-      "firstName": "John",
-      "lastName": "Smith",
-      "email": "john.smith@gmail.com",
-      "username": "JohnSmith",
-      "token": ""
-    }
-    ```
-
-* Error Response: Invalid credentials
-  * Status Code: 401
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Invalid credentials",
-      "statusCode": 401
-    }
-    ```
-
-* Error response: Body validation errors
-  * Status Code: 400
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Validation error",
-      "statusCode": 400,
-      "errors": {
-        "credential": "Email or username is required",
-        "password": "Password is required"
-      }
-    }
-    ```
-
-### Sign Up a User
-
-Creates a new user, logs them in as the current user, and returns the current
-user's information.
-
-* Require Authentication: false
-* Request
-  * Method: POST
-  * URL: /api/users
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "firstName": "John",
-      "lastName": "Smith",
-      "email": "john.smith@gmail.com",
-      "username": "JohnSmith",
-      "password": "secret password"
-    }
-    ```
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "id": 1,
-      "firstName": "John",
-      "lastName": "Smith",
-      "email": "john.smith@gmail.com",
-      "username": "JohnSmith",
-      "token": ""
-    }
-    ```
-
-* Error response: User already exists with the specified email
-  * Status Code: 403
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "User already exists",
-      "statusCode": 403,
-      "errors": {
-        "email": "User with that email already exists"
-      }
-    }
-    ```
-
-* Error response: User already exists with the specified username
-  * Status Code: 403
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "User already exists",
-      "statusCode": 403,
-      "errors": {
-        "username": "User with that username already exists"
-      }
-    }
-    ```
-
-* Error response: Body validation errors
-  * Status Code: 400
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Validation error",
-      "statusCode": 400,
-      "errors": {
-        "email": "Invalid email",
-        "username": "Username is required",
-        "firstName": "First Name is required",
-        "lastName": "Last Name is required"
-      }
-    }
-    ```
-
-## SPOTS
-
-### Get all Spots
-
-Returns all the spots.
-
-* Require Authentication: false
-* Request
-  * Method: GET
-  * URL: /api/spots
-  * Body: none
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "Spots": [
-        {
-          "id": 1,
-          "ownerId": 1,
-          "address": "123 Disney Lane",
-          "city": "San Francisco",
-          "state": "California",
-          "country": "United States of America",
-          "lat": 37.7645358,
-          "lng": -122.4730327,
-          "name": "App Academy",
-          "description": "Place where web developers are created",
-          "price": 123,
-          "createdAt": "2021-11-19 20:39:36",
-          "updatedAt": "2021-11-19 20:39:36",
-          "avgRating": 4.5,
-          "previewImage": "image url"
-        }
-      ]
-    }
-    ```
-
-### Get all Spots owned by the Current User
-
-Returns all the spots owned (created) by the current user.
-
-* Require Authentication: true
-* Request
-  * Method: GET
-  * URL: /api/spots/current
-  * Body: none
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "Spots": [
-        {
-          "id": 1,
-          "ownerId": 1,
-          "address": "123 Disney Lane",
-          "city": "San Francisco",
-          "state": "California",
-          "country": "United States of America",
-          "lat": 37.7645358,
-          "lng": -122.4730327,
-          "name": "App Academy",
-          "description": "Place where web developers are created",
-          "price": 123,
-          "createdAt": "2021-11-19 20:39:36",
-          "updatedAt": "2021-11-19 20:39:36",
-          "avgRating": 4.5,
-          "previewImage": "image url"
-        }
-      ]
-    }
-    ```
-
-### Get details of a Spot from an id
-
-Returns the details of a spot specified by its id.
-
-* Require Authentication: false
-* Request
-  * Method: GET
-  * URL: /api/spots/:spotId
-  * Body: none
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "id": 1,
-      "ownerId": 1,
-      "address": "123 Disney Lane",
-      "city": "San Francisco",
-      "state": "California",
-      "country": "United States of America",
-      "lat": 37.7645358,
-      "lng": -122.4730327,
-      "name": "App Academy",
-      "description": "Place where web developers are created",
-      "price": 123,
-      "createdAt": "2021-11-19 20:39:36",
-      "updatedAt": "2021-11-19 20:39:36" ,
-      "numReviews": 5,
-      "avgStarRating": 4.5,
-      "SpotImages": [
-        {
-          "id": 1,
-          "url": "image url",
-          "preview": true
-        },
-        {
-          "id": 2,
-          "url": "image url",
-          "preview": false
-        }
-      ],
-      "Owner": {
         "id": 1,
-        "firstName": "John",
-        "lastName": "Smith"
-      }
+        "user_id": 1,
+        "body": "Today is a nice day for a walk."
     }
-    ```
+}
+```
+</details>
 
-* Error response: Couldn't find a Spot with the specified id
-  * Status Code: 404
-  * Headers:
-    * Content-Type: application/json
-  * Body:
+<details>
+<summary style="font-size: 18px; font-weight: 500">UPDATE: Update a post: <code>PUT /api/posts/:post_id</code></summary><br>
 
-    ```json
-    {
-      "message": "Spot couldn't be found",
-      "statusCode": 404
+The user must be logged in to update post.
+
+Request:
+
+```javascript
+Content-Type: "application/x-www-form-urlencoded",
+Body:
+{
+   "body": "Today is a warm day."
+}
+```
+
+---
+
+Response:
+
+```javascript
+Status: 200,
+Content-Type: "application/json",
+Body:
+{
+  "id": 1,
+  "user_id": 1,
+  "body": "Today is a nice day for a walk."
+}
+```
+
+<details>
+<summary>Errors</summary><br>
+Body validation error
+
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+  "message": "Validation Error",
+  "statusCode": 400,
+  "errors": {
+    "body": "Body is required",
+  }
+}
+```
+<summary>Errors</summary><br>
+Authentication errors
+
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+    "errors": {
+        "message": "You have to log in to update post"
     }
-    ```
+}
+```
+</details>
+</details>
 
-### Create a Spot
+<details>
+<summary style="font-size: 18px; font-weight: 500">DELETE: Delete a post: <code>DELETE /api/posts/:post_id</code></summary><br>
 
-Creates and returns a new spot.
+Response
 
-* Require Authentication: true
-* Request
-  * Method: POST
-  * URL: /api/spots
-  * Headers:
-    * Content-Type: application/json
-  * Body:
+```javascript
+Status: 200,
+Content-Type: "application/json",
+Body:
+{
+  "message": "Successfully deleted",
+  "statusCode": 200
+}
+```
 
-    ```json
-    {
-      "address": "123 Disney Lane",
-      "city": "San Francisco",
-      "state": "California",
-      "country": "United States of America",
-      "lat": 37.7645358,
-      "lng": -122.4730327,
-      "name": "App Academy",
-      "description": "Place where web developers are created",
-      "price": 123
+<details>
+<summary>Errors</summary><br>
+Authentication errors
+
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+    "errors": {
+        "message": "You're not authorized to delete this post"
     }
-    ```
+}
+```
 
-* Successful Response
-  * Status Code: 201
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "id": 1,
-      "ownerId": 1,
-      "address": "123 Disney Lane",
-      "city": "San Francisco",
-      "state": "California",
-      "country": "United States of America",
-      "lat": 37.7645358,
-      "lng": -122.4730327,
-      "name": "App Academy",
-      "description": "Place where web developers are created",
-      "price": 123,
-      "createdAt": "2021-11-19 20:39:36",
-      "updatedAt": "2021-11-19 20:39:36"
+```javascript
+Status: 404,
+Content-Type: "application/json",
+Body:
+{
+    "errors": {
+        "message": "Post couldn't be found"
     }
-    ```
+}
+```
 
-* Error Response: Body validation error
-  * Status Code: 400
-  * Headers:
-    * Content-Type: application/json
-  * Body:
+</details>
+</details>
+---
 
-    ```json
-    {
-      "message": "Validation Error",
-      "statusCode": 400,
-      "errors": {
-        "address": "Street address is required",
-        "city": "City is required",
-        "state": "State is required",
-        "country": "Country is required",
-        "lat": "Latitude is not valid",
-        "lng": "Longitude is not valid",
-        "name": "Name must be less than 50 characters",
-        "description": "Description is required",
-        "price": "Price per day is required"
-      }
-    }
-    ```
+<details>
+    <summary style="font-size: 18px; font-weight: 500">READ: Get all posts: <code>GET /api/posts</code></summary><br>
 
-### Add an Image to a Spot based on the Spot's id
+Response
 
-Create and return a new image for a spot specified by id.
-
-* Require Authentication: true
-* Require proper authorization: Spot must belong to the current user
-* Request
-  * Method: POST
-  * URL: /api/spots/:spotId/images
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "url": "image url",
-      "preview": true
-    }
-    ```
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "id": 1,
-      "url": "image url",
-      "preview": true
-    }
-    ```
-
-* Error response: Couldn't find a Spot with the specified id
-  * Status Code: 404
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Spot couldn't be found",
-      "statusCode": 404
-    }
-    ```
-
-### Edit a Spot
-
-Updates and returns an existing spot.
-
-* Require Authentication: true
-* Require proper authorization: Spot must belong to the current user
-* Request
-  * Method: PUT
-  * URL: /api/spots/:spotId
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "address": "123 Disney Lane",
-      "city": "San Francisco",
-      "state": "California",
-      "country": "United States of America",
-      "lat": 37.7645358,
-      "lng": -122.4730327,
-      "name": "App Academy",
-      "description": "Place where web developers are created",
-      "price": 123
-    }
-    ```
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
+```javascript
+Status: 200,
+Content-Type: "application/json",
+Body:
+[
     {
       "id": 1,
-      "ownerId": 1,
-      "address": "123 Disney Lane",
-      "city": "San Francisco",
-      "state": "California",
-      "country": "United States of America",
-      "lat": 37.7645358,
-      "lng": -122.4730327,
-      "name": "App Academy",
-      "description": "Place where web developers are created",
-      "price": 123,
-      "createdAt": "2021-11-19 20:39:36",
-      "updatedAt": "2021-11-20 10:06:40"
-    }
-    ```
-
-* Error Response: Body validation error
-  * Status Code: 400
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Validation Error",
-      "statusCode": 400,
-      "errors": {
-        "address": "Street address is required",
-        "city": "City is required",
-        "state": "State is required",
-        "country": "Country is required",
-        "lat": "Latitude is not valid",
-        "lng": "Longitude is not valid",
-        "name": "Name must be less than 50 characters",
-        "description": "Description is required",
-        "price": "Price per day is required"
-      }
-    }
-    ```
-
-* Error response: Couldn't find a Spot with the specified id
-  * Status Code: 404
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Spot couldn't be found",
-      "statusCode": 404
-    }
-    ```
-
-### Delete a Spot
-
-Deletes an existing spot.
-
-* Require Authentication: true
-* Require proper authorization: Spot must belong to the current user
-* Request
-  * Method: DELETE
-  * URL: /api/spots/:spotId
-  * Body: none
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Successfully deleted",
-      "statusCode": 200
-    }
-    ```
-
-* Error response: Couldn't find a Spot with the specified id
-  * Status Code: 404
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Spot couldn't be found",
-      "statusCode": 404
-    }
-    ```
-
-## REVIEWS
-
-### Get all Reviews of the Current User
-
-Returns all the reviews written by the current user.
-
-* Require Authentication: true
-* Request
-  * Method: GET
-  * URL: /api/reviews/current
-  * Body: none
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "Reviews": [
-        {
-          "id": 1,
-          "userId": 1,
-          "spotId": 1,
-          "review": "This was an awesome spot!",
-          "stars": 5,
-          "createdAt": "2021-11-19 20:39:36",
-          "updatedAt": "2021-11-19 20:39:36" ,
-          "User": {
-            "id": 1,
-            "firstName": "John",
-            "lastName": "Smith"
-          },
-          "Spot": {
-            "id": 1,
-            "ownerId": 1,
-            "address": "123 Disney Lane",
-            "city": "San Francisco",
-            "state": "California",
-            "country": "United States of America",
-            "lat": 37.7645358,
-            "lng": -122.4730327,
-            "name": "App Academy",
-            "price": 123,
-            "previewImage": "image url"
-          },
-          "ReviewImages": [
-            {
-              "id": 1,
-              "url": "image url"
-            }
-          ]
-        }
-      ]
-    }
-    ```
-
-### Get all Reviews by a Spot's id
-
-Returns all the reviews that belong to a spot specified by id.
-
-* Require Authentication: false
-* Request
-  * Method: GET
-  * URL: /api/spots/:spotId/reviews
-  * Body: none
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "Reviews": [
-        {
-          "id": 1,
-          "userId": 1,
-          "spotId": 1,
-          "review": "This was an awesome spot!",
-          "stars": 5,
-          "createdAt": "2021-11-19 20:39:36",
-          "updatedAt": "2021-11-19 20:39:36" ,
-          "User": {
-            "id": 1,
-            "firstName": "John",
-            "lastName": "Smith"
-          },
-          "ReviewImages": [
-            {
-              "id": 1,
-              "url": "image url"
-            }
-          ],
-        }
-      ]
-    }
-    ```
-
-* Error response: Couldn't find a Spot with the specified id
-  * Status Code: 404
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Spot couldn't be found",
-      "statusCode": 404
-    }
-    ```
-
-### Create a Review for a Spot based on the Spot's id
-
-Create and return a new review for a spot specified by id.
-
-* Require Authentication: true
-* Request
-  * Method: POST
-  * URL: /api/spots/:spotId/reviews
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "review": "This was an awesome spot!",
-      "stars": 5,
-    }
-    ```
-
-* Successful Response
-  * Status Code: 201
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
+      "user_id": 1,
+      "body": "Today is a nice day for a walk."
+    },
     {
       "id": 1,
-      "userId": 1,
-      "spotId": 1,
-      "review": "This was an awesome spot!",
-      "stars": 5,
-      "createdAt": "2021-11-19 20:39:36",
-      "updatedAt": "2021-11-19 20:39:36"
-    }
-    ```
+      "user_id": 2,
+      "body": "Bumped into Santa today!"
+    },
+]
+```
 
-* Error Response: Body validation errors
-  * Status Code: 400
-  * Headers:
-    * Content-Type: application/json
-  * Body:
+</details>
 
-    ```json
-    {
-      "message": "Validation error",
-      "statusCode": 400,
-      "errors": {
-        "review": "Review text is required",
-        "stars": "Stars must be an integer from 1 to 5",
-      }
-    }
-    ```
+<details>
+    <summary style="font-size: 18px; font-weight: 500">READ: Get posts by current user: <code>GET /api/posts/current</code></summary><br>
 
-* Error response: Couldn't find a Spot with the specified id
-  * Status Code: 404
-  * Headers:
-    * Content-Type: application/json
-  * Body:
+Response
 
-    ```json
-    {
-      "message": "Spot couldn't be found",
-      "statusCode": 404
-    }
-    ```
-
-* Error response: Review from the current user already exists for the Spot
-  * Status Code: 403
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "User already has a review for this spot",
-      "statusCode": 403
-    }
-    ```
-
-### Add an Image to a Review based on the Review's id
-
-Create and return a new image for a review specified by id.
-
-* Require Authentication: true
-* Require proper authorization: Review must belong to the current user
-* Request
-  * Method: POST
-  * URL: /api/reviews/:reviewId/images
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "url": "image url"
-    }
-    ```
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
+```javascript
+Status: 200,
+Content-Type: "application/json",
+Body:
+[
     {
       "id": 1,
-      "url": "image url"
-    }
-    ```
-
-* Error response: Couldn't find a Review with the specified id
-  * Status Code: 404
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
+      "user_id": 1,
+      "body": "Today is a nice day for a walk."
+    },
     {
-      "message": "Review couldn't be found",
-      "statusCode": 404
-    }
-    ```
+      "id": 2,
+      "user_id": 1,
+      "body": "I feel excited for my next journey!"
+    },
+]
+```
+</details>
+<details>
+    <summary style="font-size: 18px; font-weight: 500">READ: Get posts by post_id: <code>GET /api/posts/:post_id</code></summary><br>
 
-* Error response: Cannot add any more images because there is a maximum of 10
-  images per resource
-  * Status Code: 403
-  * Headers:
-    * Content-Type: application/json
-  * Body:
+Response
 
-    ```json
-    {
-      "message": "Maximum number of images for this resource was reached",
-      "statusCode": 403
-    }
-    ```
-
-### Edit a Review
-
-Update and return an existing review.
-
-* Require Authentication: true
-* Require proper authorization: Review must belong to the current user
-* Request
-  * Method: PUT
-  * URL: /api/reviews/:reviewId
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "review": "This was an awesome spot!",
-      "stars": 5,
-    }
-    ```
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
+```javascript
+Status: 200,
+Content-Type: "application/json",
+Body:
+[
     {
       "id": 1,
-      "userId": 1,
-      "spotId": 1,
-      "review": "This was an awesome spot!",
-      "stars": 5,
-      "createdAt": "2021-11-19 20:39:36",
-      "updatedAt": "2021-11-20 10:06:40"
+      "user_id": 1,
+      "body": "Today is a nice day for a walk."
     }
-    ```
+]
+```
 
-* Error Response: Body validation errors
-  * Status Code: 400
-  * Headers:
-    * Content-Type: application/json
-  * Body:
+</details>
 
-    ```json
-    {
-      "message": "Validation error",
-      "statusCode": 400,
-      "errors": {
-        "review": "Review text is required",
-        "stars": "Stars must be an integer from 1 to 5",
-      }
+<br>
+
+## Post images
+
+<details>
+<summary style="font-size: 18px; font-weight: 500">CREATE: Create an image for a post: <code>POST /api/posts/:post_id/images</code></summary><br>
+The user must be logged in to add image.
+
+Request
+
+```javascript
+Content-Type: "application/x-www-form-urlencoded",
+Body:
+{
+    "post_id": 1,
+    "image_url": "tree3.png",
+}
+```
+
+---
+
+Response
+
+```javascript
+Status: 201,
+Content-Type: "application/json",
+Body:
+{
+  "id": 1,
+  "post_id": 1,
+  "image_url": "tree3.png",
+}
+```
+
+<details>
+<summary>Errors</summary><br>
+Body validation error
+
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+  "message": "Validation Error",
+  "statusCode": 400,
+  "errors": {
+    "image_url": "url is required",
+  }
+}
+```
+<summary>Errors</summary><br>
+Authentication errors
+
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+    "errors": {
+        "message": "You have to log in to add images"
     }
-    ```
+}
+```
+</details>
+</details>
 
-* Error response: Couldn't find a Review with the specified id
-  * Status Code: 404
-  * Headers:
-    * Content-Type: application/json
-  * Body:
+<details>
+<summary style="font-size: 18px; font-weight: 500">READ: Get images of a post: <code>GET /api/posts/:post_id/images</code></summary><br>
 
-    ```json
-    {
-      "message": "Review couldn't be found",
-      "statusCode": 404
-    }
-    ```
+Response
 
-### Delete a Review
-
-Delete an existing review.
-
-* Require Authentication: true
-* Require proper authorization: Review must belong to the current user
-* Request
-  * Method: DELETE
-  * URL: /api/reviews/:reviewId
-  * Body: none
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Successfully deleted",
-      "statusCode": 200
-    }
-    ```
-
-* Error response: Couldn't find a Review with the specified id
-  * Status Code: 404
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Review couldn't be found",
-      "statusCode": 404
-    }
-    ```
-
-## BOOKINGS
-
-### Get all of the Current User's Bookings
-
-Return all the bookings that the current user has made.
-
-* Require Authentication: true
-* Request
-  * Method: GET
-  * URL: /api/bookings/current
-  * Body: none
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "Bookings": [
-        {
-          "id": 1,
-          "spotId": 1,
-          "Spot": {
-            "id": 1,
-            "ownerId": 1,
-            "address": "123 Disney Lane",
-            "city": "San Francisco",
-            "state": "California",
-            "country": "United States of America",
-            "lat": 37.7645358,
-            "lng": -122.4730327,
-            "name": "App Academy",
-            "price": 123,
-            "previewImage": "image url"
-          },
-          "userId": 2,
-          "startDate": "2021-11-19",
-          "endDate": "2021-11-20",
-          "createdAt": "2021-11-19 20:39:36",
-          "updatedAt": "2021-11-19 20:39:36"
-        }
-      ]
-    }
-    ```
-
-### Get all Bookings for a Spot based on the Spot's id
-
-Return all the bookings for a spot specified by id.
-
-* Require Authentication: true
-* Request
-  * Method: GET
-  * URL: /api/spots/:spotId/bookings
-  * Body: none
-
-* Successful Response: If you ARE NOT the owner of the spot.
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "Bookings": [
-        {
-          "spotId": 1,
-          "startDate": "2021-11-19",
-          "endDate": "2021-11-20"
-        }
-      ]
-    }
-    ```
-
-* Successful Response: If you ARE the owner of the spot.
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "Bookings": [
-        {
-          "User": {
-            "id": 2,
-            "firstName": "John",
-            "lastName": "Smith"
-          },
-          "id": 1,
-          "spotId": 1,
-          "userId": 2,
-          "startDate": "2021-11-19",
-          "endDate": "2021-11-20",
-          "createdAt": "2021-11-19 20:39:36",
-          "updatedAt": "2021-11-19 20:39:36"
-        }
-      ]
-    }
-    ```
-
-* Error response: Couldn't find a Spot with the specified id
-  * Status Code: 404
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Spot couldn't be found",
-      "statusCode": 404
-    }
-    ```
-
-### Create a Booking from a Spot based on the Spot's id
-
-Create and return a new booking from a spot specified by id.
-
-* Require Authentication: true
-* Require proper authorization: Spot must NOT belong to the current user
-* Request
-  * Method: POST
-  * URL: /api/spots/:spotId/bookings
-  * Body:
-
-    ```json
-    {
-      "startDate": "2021-11-19",
-      "endDate": "2021-11-20"
-    }
-    ```
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
+```javascript
+Status: 200,
+Content-Type: "application/json",
+Body:
+[
     {
       "id": 1,
-      "spotId": 1,
-      "userId": 2,
-      "startDate": "2021-11-19",
-      "endDate": "2021-11-20",
-      "createdAt": "2021-11-19 20:39:36",
-      "updatedAt": "2021-11-19 20:39:36"
-    }
-    ```
-
-* Error response: Body validation errors
-  * Status Code: 400
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
+      "post_id": 1,
+      "url": "tree.png"
+    },
     {
-      "message": "Validation error",
-      "statusCode": 400,
-      "errors": {
-        "endDate": "endDate cannot be on or before startDate"
-      }
+      "id": 2,
+      "post_id": 1,
+      "url": "tree2.png"
+    },
+]
+```
+
+</details>
+
+<details>
+<summary style="font-size: 18px; font-weight: 500">DELETE: Delete a post's image: <code>DELETE /api/post_images/:post_image_id</code></summary><br>
+The user must be logged in to delete image.
+
+Response
+
+```javascript
+Status: 200,
+Content-Type: "application/json",
+Body:
+{
+  "message": "Successfully deleted",
+  "statusCode": 200
+}
+```
+
+<details>
+<summary>Errors</summary><br>
+Authentication errors
+
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+    "errors": {
+        "message": "You're not authorize to delete this image"
     }
-    ```
+}
+```
 
-* Error response: Couldn't find a Spot with the specified id
-  * Status Code: 404
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Spot couldn't be found",
-      "statusCode": 404
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+    "errors": {
+        "message": "Image couldn't be found"
     }
-    ```
+}
+```
+</details>
+</details>
 
-* Error response: Booking conflict
-  * Status Code: 403
-  * Headers:
-    * Content-Type: application/json
-  * Body:
+<br>
 
-    ```json
-    {
-      "message": "Sorry, this spot is already booked for the specified dates",
-      "statusCode": 403,
-      "errors": {
-        "startDate": "Start date conflicts with an existing booking",
-        "endDate": "End date conflicts with an existing booking"
-      }
+
+## Comments
+
+<details>
+<summary style="font-size: 18px; font-weight: 500">CREATE: Leave a comment: <code>POST /api/posts/:post_id/comment</code></summary><br>
+The user must be logged in to leave comment.
+
+Request
+
+```javascript
+Content-Type: "application/x-www-form-urlencoded",
+Body:
+{
+  "comment": "I agreed with you. Let's go for a walk!"
+}
+```
+
+---
+
+Response
+
+```javascript
+Status: 201,
+Content-Type: "application/json",
+Body:
+{
+  "id": 3,
+  "post_id": 1,
+  "comment": "I agreed with you. Let's go for a walk!"
+}
+```
+
+<details>
+<summary>Errors</summary><br>
+Body validation error
+
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+  "message": "Validation Error",
+  "statusCode": 400,
+  "errors": {
+    "comment": "Comment is required",
+  }
+}
+```
+<summary>Errors</summary><br>
+Authentication errors
+
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+    "errors": {
+        "message": "You have to log in to leave a comment on this post"
     }
-    ```
+}
+```
+</details>
+</details>
 
-### Edit a Booking
+<details>
+<summary style="font-size: 18px; font-weight: 500">UPDATE: Edit a comment: <code>PUT /api/comments/:comment_id</code></summary><br>
+The user must be logged in and owned the comment in order to edit it.
 
-Update and return an existing booking.
+Request
 
-* Require Authentication: true
-* Require proper authorization: Booking must belong to the current user
-* Request
-  * Method: PUT
-  * URL: /api/bookings/:bookingId
-  * Headers:
-    * Content-Type: application/json
-  * Body:
+```javascript
+Content-Type: "application/x-www-form-urlencoded",
+Body:
+{
+  "comment": "I agreed with you. Let's go for a walk!"
+}
+```
 
-    ```json
-    {
-      "startDate": "2021-11-19",
-      "endDate": "2021-11-20"
+---
+
+Response
+
+```javascript
+Status: 201,
+Content-Type: "application/json",
+Body:
+{
+  "id": 3,
+  "post_id": 1,
+  "comment": "I agreed with you. Let's go for a walk!"
+}
+```
+
+<details>
+<summary>Errors</summary><br>
+Body validation error
+
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+  "message": "Validation Error",
+  "statusCode": 400,
+  "errors": {
+    "comment": "Comment is required",
+  }
+}
+```
+<summary>Errors</summary><br>
+Authentication errors
+
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+    "errors": {
+        "message": "You have to log in to leave a comment on this post"
     }
-    ```
+}
+```
 
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "id": 1,
-      "spotId": 1,
-      "userId": 2,
-      "startDate": "2021-11-19",
-      "endDate": "2021-11-20",
-      "createdAt": "2021-11-19 20:39:36",
-      "updatedAt": "2021-11-20 10:06:40"
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+    "errors": {
+        "message": "You're not authorized to edit this comment"
     }
-    ```
+}
+```
 
-* Error response: Body validation errors
-  * Status Code: 400
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Validation error",
-      "statusCode": 400,
-      "errors": {
-        "endDate": "endDate cannot come before startDate"
-      }
+```javascript
+Status: 404,
+Content-Type: "application/json",
+Body:
+{
+    "errors": {
+        "message": "Comment couldn't be found"
     }
-    ```
+}
+```
+</details>
+</details>
 
-* Error response: Couldn't find a Booking with the specified id
-  * Status Code: 404
-  * Headers:
-    * Content-Type: application/json
-  * Body:
+<details>
+<summary style="font-size: 18px; font-weight: 500">DELETE: Delete a comment: <code>DELETE /api/comments/:comment_id</code></summary><br>
+The user must be logged in and owned the comment in order to to delete it.
 
-    ```json
-    {
-      "message": "Booking couldn't be found",
-      "statusCode": 404
+Response
+
+```javascript
+Status: 200,
+Content-Type: "application/json",
+Body:
+{
+  "message": "Successfully deleted",
+  "statusCode": 200
+}
+```
+
+<details>
+<summary>Errors</summary><br>
+Authentication errors
+
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+    "errors": {
+        "message": "You're not authorize to delete this comment"
     }
-    ```
+}
+```
 
-* Error response: Can't edit a booking that's past the end date
-  * Status Code: 403
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Past bookings can't be modified",
-      "statusCode": 403
+```javascript
+Status: 400,
+Content-Type: "application/json",
+Body:
+{
+    "errors": {
+        "message": "Comment couldn't be found"
     }
-    ```
+}
+```
+</details>
+</details>
 
-* Error response: Booking conflict
-  * Status Code: 403
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Sorry, this spot is already booked for the specified dates",
-      "statusCode": 403,
-      "errors": {
-        "startDate": "Start date conflicts with an existing booking",
-        "endDate": "End date conflicts with an existing booking"
-      }
-    }
-    ```
-
-### Delete a Booking
-
-Delete an existing booking.
-
-* Require Authentication: true
-* Require proper authorization: Booking must belong to the current user or the
-  Spot must belong to the current user
-* Request
-  * Method: DELETE
-  * URL: /api/bookings/:bookingId
-  * Body: none
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Successfully deleted",
-      "statusCode": 200
-    }
-    ```
-
-* Error response: Couldn't find a Booking with the specified id
-  * Status Code: 404
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Booking couldn't be found",
-      "statusCode": 404
-    }
-    ```
-
-* Error response: Bookings that have been started can't be deleted
-  * Status Code: 403
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Bookings that have been started can't be deleted",
-      "statusCode": 403
-    }
-    ```
-
-## IMAGES
-
-### Delete a Spot Image
-
-Delete an existing image for a Spot.
-
-* Require Authentication: true
-* Require proper authorization: Spot must belong to the current user
-* Request
-  * Method: DELETE
-  * URL: /api/spot-images/:imageId
-  * Body: none
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Successfully deleted",
-      "statusCode": 200
-    }
-    ```
-
-* Error response: Couldn't find a Spot Image with the specified id
-  * Status Code: 404
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Spot Image couldn't be found",
-      "statusCode": 404
-    }
-    ```
-
-### Delete a Review Image
-
-Delete an existing image for a Review.
-
-* Require Authentication: true
-* Require proper authorization: Review must belong to the current user
-* Request
-  * Method: DELETE
-  * URL: /api/review-images/:imageId
-  * Body: none
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Successfully deleted",
-      "statusCode": 200
-    }
-    ```
-
-* Error response: Couldn't find a Review Image with the specified id
-  * Status Code: 404
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Review Image couldn't be found",
-      "statusCode": 404
-    }
-    ```
-
-## Add Query Filters to Get All Spots
-
-Return spots filtered by query parameters.
-
-* Require Authentication: false
-* Request
-  * Method: GET
-  * URL: /api/spots
-  * Query Parameters
-    * page: integer, minimum: 1, maximum: 10, default: 1
-    * size: integer, minimum: 1, maximum: 20, default: 20
-    * minLat: decimal, optional
-    * maxLat: decimal, optional
-    * minLng: decimal, optional
-    * maxLng: decimal, optional
-    * minPrice: decimal, optional, minimum: 0
-    * maxPrice: decimal, optional, minimum: 0
-  * Body: none
-
-* Successful Response
-  * Status Code: 200
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "Spots":[
-        {
-          "id": 1,
-          "ownerId": 1,
-          "address": "123 Disney Lane",
-          "city": "San Francisco",
-          "state": "California",
-          "country": "United States of America",
-          "lat": 37.7645358,
-          "lng": -122.4730327,
-          "name": "App Academy",
-          "description": "Place where web developers are created",
-          "price": 123,
-          "createdAt": "2021-11-19 20:39:36",
-          "updatedAt": "2021-11-19 20:39:36",
-          "previewImage": "image url"
-        }
-      ],
-      "page": 2,
-      "size": 25
-    }
-    ```
-
-* Error Response: Query parameter validation errors
-  * Status Code: 400
-  * Headers:
-    * Content-Type: application/json
-  * Body:
-
-    ```json
-    {
-      "message": "Validation Error",
-      "statusCode": 400,
-      "errors": {
-        "page": "Page must be greater than or equal to 1",
-        "size": "Size must be greater than or equal to 1",
-        "maxLat": "Maximum latitude is invalid",
-        "minLat": "Minimum latitude is invalid",
-        "minLng": "Maximum longitude is invalid",
-        "maxLng": "Minimum longitude is invalid",
-        "minPrice": "Maximum price must be greater than or equal to 0",
-        "maxPrice": "Minimum price must be greater than or equal to 0"
-      }
-    }
-    ```
+<br>
